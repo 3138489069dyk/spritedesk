@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpriteDesk — my agent, my computer</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b0e14;color:#e6e6e6;
+margin:0;display:flex;flex-direction:column;height:100vh}
+header{padding:14px 20px;border-bottom:1px solid #222}
+header b{font-size:20px} header span{color:#8b93a7;font-size:13px}
+#chat{flex:1;overflow:auto;padding:20px;max-width:820px;width:100%;
+margin:0 auto;box-sizing:border-box}
+.msg{margin:10px 0;padding:10px 14px;border-radius:12px;white-space:pre-wrap}
+.me{background:#1d2b53;margin-left:15%} .bot{background:#161b26;margin-right:15%}
+.via{color:#7ee2a8;font-size:12px;margin-top:6px;word-break:break-all}
+form{display:flex;gap:8px;padding:14px;max-width:820px;width:100%;
+margin:0 auto;box-sizing:border-box}
+input{flex:1;padding:12px;border-radius:10px;border:1px solid #333;
+background:#11151f;color:#eee} button{padding:12px 18px;border:0;
+border-radius:10px;background:#7c5cff;color:#fff;cursor:pointer}
+</style></head><body>
+<header><b>SpriteDesk</b> <span>a personal agent living on its own Fly.io Sprite · no keys on the box</span></header>
+<div id="chat"></div>
+<form id="f"><input id="t" placeholder="remember: … · what's on my plate? · triage owner/repo" autofocus>
+<button>Send</button></form>
+<script>
+const chat=document.getElementById('chat');
+function add(cls,text,via){const d=document.createElement('div');
+d.className='msg '+cls;d.textContent=text;
+if(via){const v=document.createElement('div');v.className='via';
+v.textContent='via: '+via;d.appendChild(v);}
+chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+add('bot','Hi, I live on this Sprite. My memory is on my own disk, and I reach GitHub + models only through connectors — I hold no API keys.');
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();
+const t=document.getElementById('t');const text=t.value.trim();if(!text)return;
+t.value='';add('me',text);
+const r=await fetch('/api/chat',{method:'POST',
+headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+const j=await r.json();add('bot',j.reply,j.via);};
+</script></body></html>
